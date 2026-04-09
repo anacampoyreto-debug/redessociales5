@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 5 · Grammar Machine PRO</title>
+  <style>
+    :root{
+      --bg1:#2a0f45;--bg2:#5b21b6;--bg3:#db2777;--card:#ffffff;--ink:#2d1b3d;--muted:#756a88;
+      --line:#eadcf6;--soft:#fbf7ff;--soft2:#fff7fb;--ok:#166534;--bad:#991b1b;--warn:#9a3412;
+      --violet:#7c3aed;--pink:#ec4899;--green:#22c55e;--gold:#f59e0b;--shadow:0 20px 50px rgba(39,8,63,.22)
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(145deg,var(--bg1),var(--bg2),var(--bg3));color:#fff}
+    .wrap{max-width:1360px;margin:0 auto;padding:22px}
+    .hero,.panel,.module,.footer{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);border-radius:28px;box-shadow:var(--shadow)}
+    .hero{padding:26px}.hero h1{margin:0;font-size:clamp(30px,4vw,56px);line-height:1.02}.hero p{max-width:1080px;color:#fff1fb;line-height:1.55}
+    .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-size:13px}
+    .panel{padding:18px;margin-top:18px}.dashboard{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:#fff;color:var(--ink);border-radius:22px;padding:18px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px}.stat .lab{font-size:12px;color:var(--muted)}.stat .val{font-size:30px;font-weight:900;margin-top:6px}
+    .bar{height:14px;background:#efe8fb;border-radius:999px;overflow:hidden;margin-top:8px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pink),var(--violet),var(--green));transition:width .35s ease}
+    .toolbar{display:grid;grid-template-columns:1fr 240px 170px 170px;gap:12px;align-items:center}
+    input[type="text"],select,textarea{width:100%;padding:13px 14px;border:1px solid #dfd2ee;border-radius:14px;background:#fff;color:var(--ink);font:inherit} textarea{min-height:110px;resize:vertical}
+    .btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff}.btn.alt{background:#fff;color:#6d28d9;border:1px solid var(--line)}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}.btn.gold{background:linear-gradient(135deg,#f59e0b,#fb7185)}.btn.ghost{background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe}
+    .module-list{display:grid;gap:16px;margin-top:18px}.module{padding:16px}.module-head{display:flex;justify-content:space-between;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:16px;color:var(--ink);cursor:pointer}.module.open .module-body{display:block}.module-body{display:none;padding-top:14px}
+    .title{font-size:24px;font-weight:900}.sub{margin-top:4px;color:var(--muted)}.badge{padding:8px 12px;border-radius:999px;background:#fdf2f8;color:#9d174d;font-size:12px;font-weight:800;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.exercise{background:#fff;border-radius:22px;padding:18px;color:var(--ink)}.exercise h3{margin:0 0 8px;font-size:22px}.exercise p{color:var(--muted);line-height:1.5}
+    .sbox{padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft);margin:12px 0}.en{font-size:24px;font-weight:900;color:#6d28d9}.phon{margin-top:6px;color:#ec4899;font-weight:800}.trans{margin-top:6px;color:var(--muted);line-height:1.45}
+    .tts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mini{font-size:13px;color:var(--muted)}
+    .options{display:grid;gap:8px;margin-top:10px}.opt{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft2);cursor:pointer;text-align:left}.opt.correct{background:#dcfce7;border-color:#86efac;color:#166534}.opt.wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+    .drop{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;margin-top:10px}
+    .feedback{margin-top:10px;padding:12px 14px;border-radius:14px;font-weight:700}.feedback.ok{background:#eefdf3;border:1px solid #bbf7d0;color:var(--ok)}.feedback.bad{background:#fef2f2;border:1px solid #fecaca;color:var(--bad)}.feedback.warn{background:#fff7ed;border:1px solid #fed7aa;color:var(--warn)}
+    .model{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px 14px;color:#9a3412;font-weight:700;margin-top:10px}
+    .note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:12px 14px;color:#1d4ed8;margin-top:10px}
+    .checklist{display:grid;gap:8px;margin-top:12px}.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}.check input{margin-top:3px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
+    .tag{display:inline-block;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;background:#ede9fe;color:#5b21b6}
+    @media (max-width:1000px){.dashboard,.grid,.split,.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.drop{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Unit 5 · Grammar Machine PRO</h1>
+    <p>Máquina de entrenamiento gramatical para transformar teoría en uso real. Incluye modals, conectores de resultado y estructuras de biografía del Tema 5. Hay explicación, traducción al español casi en cada paso, pronunciación simplificada tipo <b>book → buk</b>, corrección, modelo para copiar y producción corta para hablar.</p>
+    <div class="chips">
+      <span class="chip">Can / Could</span>
+      <span class="chip">May / Might</span>
+      <span class="chip">Must / Mustn't</span>
+      <span class="chip">Have to / Need to / Should</span>
+      <span class="chip">As a result / For this reason</span>
+      <span class="chip">Biography grammar</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="dashboard">
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="searchBox" placeholder="Buscar gramática, frase o bloque..." />
+          <select id="filterSelect">
+            <option value="all">Todo</option>
+            <option value="modals1">Can / Could</option>
+            <option value="modals2">May / Might / Must / Can't</option>
+            <option value="obligation">Must / Have to / Need to / Should</option>
+            <option value="result">Connectors</option>
+            <option value="bio">Biography</option>
+          </select>
+          <button class="btn alt" id="openAllBtn">Open all</button>
+          <button class="btn alt" id="closeAllBtn">Close all</button>
+        </div>
+        <div class="stats" style="margin-top:14px">
+          <div class="stat"><div class="lab">Correctas</div><div class="val" id="correctCount">0</div></div>
+          <div class="stat"><div class="lab">Intentos</div><div class="val" id="attemptCount">0</div></div>
+          <div class="stat"><div class="lab">Bloques superados</div><div class="val" id="masteredCount">0</div></div>
+          <div class="stat"><div class="lab">Nivel gramática</div><div class="val" id="levelCount">1</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>Progress to 10</b><span id="percentLabel">0%</span></div>
+        <div class="bar"><div class="fill" id="progressFill"></div></div>
+        <div class="mini" style="margin-top:10px">Meta: elegir bien el modal, entender por qué y producir una frase propia.</div>
+        <div class="tts" style="margin-top:14px">
+          <button class="btn gold" id="resetBtn">Reset progress</button>
+          <button class="btn ghost" id="showModelsBtn">Solo modelos</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="module-list" id="moduleList"></section>
+  <div class="footer">Ready for GitHub Pages · save as <b>index.html</b></div>
+</div>
+
+<script>
+const modules = [
+  {
+    id:'m1',cat:'modals1',title:'Block 1 · Can / Could',sub:'Ability, possibility and permission in easy steps.',badge:'Foundation',intro:'Usamos can para capacidad o posibilidad en presente. Usamos could para capacidad en pasado o para peticiones más suaves.',items:[
+      {
+        type:'explain',
+        en:'You can use social media to learn new things.',
+        phon:'iu kan ius soushal midia tu lern niu zings',
+        es:'Puedes usar las redes sociales para aprender cosas nuevas.',
+        trans2:'Aquí can expresa posibilidad o capacidad en presente.',
+        model:'People can use social media in a positive way.',
+        modelPhon:'pipol kan ius soushal midia in a pozitib uei',
+        modelEs:'La gente puede usar las redes sociales de forma positiva.'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "When I was younger, I ___ spend hours on my phone."',
+        es:'Elige la mejor opción: «Cuando era más joven, yo ___ pasar horas con el móvil».',
+        options:['can','could','must'],
+        answer:'could',
+        why:'Could habla de capacidad o costumbre en pasado.',
+        model:'When I was younger, I could spend hours online.',
+        modelEs:'Cuando era más joven, podía pasar horas en internet.',
+        modelPhon:'uen ai uoz ianger, ai kud spend auers onlain'
+      },
+      {
+        type:'build',
+        prompt:'Build a sentence with CAN + use + social media + help people',
+        es:'Construye una frase con CAN + use + social media + help people.',
+        answer:'People can use social media to help people.',
+        model:'People can use social media to help people.',
+        modelEs:'La gente puede usar las redes sociales para ayudar a otras personas.',
+        modelPhon:'pipol kan ius soushal midia tu jelp pipol'
+      }
+    ]
+  },
+  {
+    id:'m2',cat:'modals2',title:'Block 2 · May / Might / Must / Can’t',sub:'Probability, certainty and impossibility.',badge:'Core grammar',intro:'May y might expresan posibilidad. Must expresa casi seguridad. Can’t expresa imposibilidad.',items:[
+      {
+        type:'explain',
+        en:'This video might go viral.',
+        phon:'dis video mait gou vairal',
+        es:'Este vídeo podría hacerse viral.',
+        trans2:'Might = posibilidad, pero no seguridad.',
+        model:'This video might go viral because many people are sharing it.',
+        modelPhon:'dis video mait gou vairal bikos meni pipol ar shering it',
+        modelEs:'Este vídeo podría hacerse viral porque mucha gente lo está compartiendo.'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "He has 10 million followers. He ___ be very famous."',
+        es:'Elige la mejor opción: «Tiene 10 millones de seguidores. Él ___ ser muy famoso».',
+        options:['must','might','can’t'],
+        answer:'must',
+        why:'Must expresa una conclusión muy fuerte o casi segura.',
+        model:'He must be very famous online.',
+        modelEs:'Debe de ser muy famoso en internet.',
+        modelPhon:'ji mast bi veri feimus onlain'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "She never uses social media. She ___ be an influencer."',
+        es:'Elige la mejor opción: «Ella nunca usa redes sociales. Ella ___ ser influencer».',
+        options:['must','can’t','may'],
+        answer:'can’t',
+        why:'Can’t expresa imposibilidad lógica.',
+        model:'She can’t be an influencer if she never posts online.',
+        modelEs:'No puede ser influencer si nunca publica nada en internet.',
+        modelPhon:'shi kant bi an influenser if shi never posts onlain'
+      }
+    ]
+  },
+  {
+    id:'m3',cat:'obligation',title:'Block 3 · Must / Have to / Need to / Should',sub:'Obligation, advice and necessity.',badge:'Exam',intro:'Must y have to hablan de obligación. Need to habla de necesidad. Should da consejo.',items:[
+      {
+        type:'explain',
+        en:'You should protect your privacy.',
+        phon:'iu shud protekt ior praivasi',
+        es:'Deberías proteger tu privacidad.',
+        trans2:'Should = consejo. No es orden dura; es recomendación.',
+        model:'You should protect your privacy and use a strong password.',
+        modelPhon:'iu shud protekt ior praivasi and ius a strong pasuord',
+        modelEs:'Deberías proteger tu privacidad y usar una contraseña fuerte.'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "Students ___ be respectful online."',
+        es:'Elige la mejor opción: «Los estudiantes ___ ser respetuosos en internet».',
+        options:['should','might','can’t'],
+        answer:'should',
+        why:'Aquí damos consejo general sobre comportamiento.',
+        model:'Students should be respectful online.',
+        modelEs:'Los estudiantes deberían ser respetuosos en internet.',
+        modelPhon:'stiudents shud bi rispektful onlain'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "You ___ share your password with anyone."',
+        es:'Elige la mejor opción: «No ___ compartir tu contraseña con nadie».',
+        options:['must not','may','could'],
+        answer:'must not',
+        why:'Must not expresa prohibición fuerte.',
+        model:'You must not share your password with anyone.',
+        modelEs:'No debes compartir tu contraseña con nadie.',
+        modelPhon:'iu mast not sher ior pasuord uiz eniuan'
+      },
+      {
+        type:'build',
+        prompt:'Build a sentence with NEED TO + think + before + post',
+        es:'Construye una frase con NEED TO + think + before + post.',
+        answer:'You need to think before you post.',
+        model:'You need to think before you post online.',
+        modelEs:'Necesitas pensar antes de publicar en internet.',
+        modelPhon:'iu nid tu zink bifor iu post onlain'
+      }
+    ]
+  },
+  {
+    id:'m4',cat:'result',title:'Block 4 · Connectors of result',sub:'As a result, for this reason, consequently.',badge:'Writing power',intro:'Estos conectores unen causa y consecuencia. Son oro para writing y speaking con nivel.',items:[
+      {
+        type:'explain',
+        en:'She worked very hard. As a result, she became famous.',
+        phon:'shi uorkt veri jard. as a rizalt, shi bikem feimus',
+        es:'Trabajó muy duro. Como resultado, se hizo famosa.',
+        trans2:'As a result = como resultado. Conecta una acción con su consecuencia.',
+        model:'Marie Curie worked very hard. As a result, she became famous all over the world.',
+        modelPhon:'marí kiuri uorkt veri jard. as a rizalt, shi bikem feimus ol over de uorld',
+        modelEs:'Marie Curie trabajó muy duro. Como resultado, se hizo famosa en todo el mundo.'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best connector: "He helped many people. ___, he became a role model."',
+        es:'Elige el mejor conector: «Ayudó a mucha gente. ___, se convirtió en un modelo a seguir».',
+        options:['For this reason','Maybe','Could'],
+        answer:'For this reason',
+        why:'For this reason = por esta razón.',
+        model:'He helped many people. For this reason, he became a role model.',
+        modelEs:'Ayudó a mucha gente. Por esta razón, se convirtió en un modelo a seguir.',
+        modelPhon:'ji jelpt meni pipol. for dis rison, ji bikem a rol model'
+      },
+      {
+        type:'build',
+        prompt:'Build a sentence with CONSEQUENTLY + she + inspired + many people',
+        es:'Construye una frase con CONSEQUENTLY + she + inspired + many people.',
+        answer:'Consequently, she inspired many people.',
+        model:'Consequently, she inspired many people around the world.',
+        modelEs:'En consecuencia, inspiró a mucha gente en todo el mundo.',
+        modelPhon:'konsekuentli, shi inspaird meni pipol araund de uorld'
+      }
+    ]
+  },
+  {
+    id:'m5',cat:'bio',title:'Block 5 · Biography grammar',sub:'Was born, became, influenced, past simple.',badge:'Biography',intro:'Las biografías necesitan pasado simple y una estructura clara: nacimiento, hechos importantes, influencia.',items:[
+      {
+        type:'explain',
+        en:'She was born in Poland and later moved to France.',
+        phon:'shi uoz born in poland and leiter muvd tu frans',
+        es:'Nació en Polonia y más tarde se trasladó a Francia.',
+        trans2:'Was born es estructura fija para nacimiento.',
+        model:'Marie Curie was born in Poland and later moved to France.',
+        modelPhon:'marí kiuri uoz born in poland and leiter muvd tu frans',
+        modelEs:'Marie Curie nació en Polonia y más tarde se trasladó a Francia.'
+      },
+      {
+        type:'choice',
+        prompt:'Choose the best option: "She ___ one of the most influential scientists in history."',
+        es:'Elige la mejor opción: «Ella ___ una de las científicas más influyentes de la historia».',
+        options:['became','can','should'],
+        answer:'became',
+        why:'Became = se convirtió. Es pasado simple, perfecto para biografía.',
+        model:'She became one of the most influential scientists in history.',
+        modelEs:'Se convirtió en una de las científicas más influyentes de la historia.',
+        modelPhon:'shi bikem uan of de moust influenshal saiéntists in jistori'
+      },
+      {
+        type:'build',
+        prompt:'Build a sentence with HE / influence / many people / through his work',
+        es:'Construye una frase con HE / influence / many people / through his work.',
+        answer:'He influenced many people through his work.',
+        model:'He influenced many people through his work and ideas.',
+        modelEs:'Influyó en mucha gente a través de su trabajo y sus ideas.',
+        modelPhon:'ji influenst meni pipol zru jis uork and aideas'
+      }
+    ]
+  }
+];
+
+const storeKey='tema5_grammar_machine_v1';
+let progress=JSON.parse(localStorage.getItem(storeKey)||'{"correct":0,"attempts":0,"mastered":{},"modelsOnly":false}');
+if(progress.correct==null) progress.correct=0; if(progress.attempts==null) progress.attempts=0; if(!progress.mastered) progress.mastered={}; if(progress.modelsOnly==null) progress.modelsOnly=false;
+const moduleList=document.getElementById('moduleList');
+
+function save(){ localStorage.setItem(storeKey, JSON.stringify(progress)); updateStats(); }
+function speak(text,rate=.88){ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=rate; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function norm(s){ return s.toLowerCase().replace(/[.,!?']/g,'').replace(/\s+/g,' ').trim(); }
+
+function render(){
+  moduleList.innerHTML='';
+  modules.forEach(mod=>{
+    const article=document.createElement('article');
+    article.className='module'; article.dataset.cat=mod.cat; article.dataset.search=(mod.title+' '+mod.sub+' '+mod.intro+' '+mod.items.map(i=>(i.en||'')+' '+(i.es||'')+' '+(i.model||'')+' '+(i.prompt||'')).join(' ')).toLowerCase();
+    article.innerHTML=`<div class="module-head"><div><div class="title">${mod.title}</div><div class="sub">${mod.sub}</div></div><div class="badge">${mod.badge}</div></div><div class="module-body"><div class="grid"></div></div>`;
+    const grid=article.querySelector('.grid');
+
+    const introCard=document.createElement('div');
+    introCard.className='exercise';
+    introCard.innerHTML=`<h3>Quick explanation</h3><p>${mod.intro}</p><div class="note">Consejo en español: primero entiende el sentido, después repite la frase modelo y al final crea una frase parecida con una sola palabra distinta.</div>`;
+    grid.appendChild(introCard);
+
+    mod.items.forEach((it,idx)=>{
+      const ex=document.createElement('div'); ex.className='exercise';
+      const mkey=mod.id+'_'+idx;
+      if(it.type==='explain'){
+        ex.innerHTML=`
+          <h3>Model sentence</h3>
+          <div class="sbox">
+            <div class="tag">Modelo base</div>
+            <div class="en">${it.en}</div>
+            <div class="phon">${it.phon}</div>
+            <div class="trans">${it.es}<br>${it.trans2}</div>
+            <div class="tts">
+              <button class="btn alt speakBtn">Speak</button>
+              <button class="btn ghost slowBtn">Speak slow</button>
+            </div>
+          </div>
+          <div class="model">Model to copy: ${it.model}<br><span class="phon">${it.modelPhon}</span><br><span class="trans">${it.modelEs}</span></div>
+          <div class="sbox">
+            <p><b>Write your version</b></p>
+            <textarea class="attemptBox" placeholder="Escribe una frase parecida... También puedes copiar el modelo y cambiar una palabra."></textarea>
+            <div class="tts"><button class="btn green compareBtn">Compare</button><button class="btn alt copyBtn">Copy model</button><button class="btn gold masterBtn">Mark done</button></div>
+            <div class="feedbackArea"></div>
+          </div>`;
+      }
+      if(it.type==='choice'){
+        ex.innerHTML=`
+          <h3>Choose the correct option</h3>
+          <div class="sbox">
+            <p><b>${it.prompt}</b></p>
+            <div class="trans">${it.es}</div>
+            <div class="options"></div>
+            <div class="feedbackArea"></div>
+          </div>
+          <div class="model">Correct model: ${it.model}<br><span class="phon">${it.modelPhon}</span><br><span class="trans">${it.modelEs}</span></div>
+          <div class="note">Why? ${it.why}</div>
+          <div class="sbox">
+            <p><b>Now say your own sentence</b></p>
+            <textarea class="attemptBox" placeholder="Escribe una frase propia con la misma gramática..."></textarea>
+            <div class="tts"><button class="btn green compareBtn">Compare with model</button><button class="btn gold masterBtn">Mark done</button></div>
+            <div class="feedbackOwn"></div>
+          </div>`;
+        const opts=ex.querySelector('.options');
+        it.options.forEach(op=>{
+          const b=document.createElement('button'); b.className='opt'; b.textContent=op;
+          b.addEventListener('click',()=>{
+            progress.attempts++;
+            if(op===it.answer){ b.classList.add('correct'); progress.correct++; ex.querySelector('.feedbackArea').innerHTML='<div class="feedback ok">Correct. '+it.why+'</div>'; }
+            else { b.classList.add('wrong'); ex.querySelector('.feedbackArea').innerHTML='<div class="feedback bad">Not this one. '+it.why+'</div>'; }
+            save();
+          });
+          opts.appendChild(b);
+        });
+      }
+      if(it.type==='build'){
+        ex.innerHTML=`
+          <h3>Build the sentence</h3>
+          <div class="sbox">
+            <p><b>${it.prompt}</b></p>
+            <div class="trans">${it.es}</div>
+            <textarea class="attemptBox" placeholder="Write the sentence here..."></textarea>
+            <div class="tts"><button class="btn green compareBtn">Check</button><button class="btn alt copyBtn">Copy model</button></div>
+            <div class="feedbackArea"></div>
+          </div>
+          <div class="model">Model answer: ${it.model}<br><span class="phon">${it.modelPhon}</span><br><span class="trans">${it.modelEs}</span></div>
+          <div class="sbox">
+            <div class="split">
+              <div class="box"><b>Short translation</b><br>${it.modelEs}</div>
+              <div class="box"><b>Remember</b><br>Primero copia. Luego cambia una palabra. Después dilo en voz alta.</div>
+            </div>
+            <div class="tts"><button class="btn gold masterBtn">Mark done</button></div>
+          </div>`;
+      }
+
+      const speakBtn=ex.querySelector('.speakBtn'); if(speakBtn) speakBtn.addEventListener('click',()=>speak(it.en||it.model));
+      const slowBtn=ex.querySelector('.slowBtn'); if(slowBtn) slowBtn.addEventListener('click',()=>speak(it.en||it.model,.65));
+      const copyBtn=ex.querySelector('.copyBtn'); if(copyBtn) copyBtn.addEventListener('click',()=>{ const a=ex.querySelector('.attemptBox'); if(a) a.value=it.model; });
+      const compareBtn=ex.querySelector('.compareBtn'); if(compareBtn) compareBtn.addEventListener('click',()=>{
+        const a=ex.querySelector('.attemptBox'); const target=it.model; const val=(a?.value||'').trim(); const out=ex.querySelector('.feedbackArea')||ex.querySelector('.feedbackOwn');
+        if(!val){ out.innerHTML='<div class="feedback bad">Escribe algo primero. Si dudas, copia el modelo y cambia solo una palabra.</div>'; return; }
+        progress.attempts++;
+        if(norm(val)===norm(target)){ progress.correct++; out.innerHTML='<div class="feedback ok">Perfect. Esta frase está lista para speaking o writing.</div>'; }
+        else if(val.length>18){ out.innerHTML='<div class="feedback warn">Bien. No es igual al modelo, pero va en la dirección correcta. Revisa solo el verbo o el modal.</div>'; }
+        else { out.innerHTML='<div class="feedback bad">Demasiado lejos del modelo. Copia el modelo una vez, dilo tres veces y luego transforma una palabra.</div>'; }
+        save();
+      });
+      const masterBtn=ex.querySelector('.masterBtn'); if(masterBtn) masterBtn.addEventListener('click',()=>{ progress.mastered[mkey]=true; save(); });
+      grid.appendChild(ex);
+    });
+    article.querySelector('.module-head').addEventListener('click',()=>article.classList.toggle('open'));
+    moduleList.appendChild(article);
+  });
+  filter();
+  updateStats();
+}
+
+function updateStats(){
+  const mastered=Object.keys(progress.mastered).length;
+  const total=modules.reduce((a,m)=>a+m.items.length,0);
+  const percent=Math.min(100,Math.round((mastered/total)*100));
+  const level=Math.max(1,Math.floor((progress.correct + mastered*2)/4)+1);
+  document.getElementById('correctCount').textContent=progress.correct;
+  document.getElementById('attemptCount').textContent=progress.attempts;
+  document.getElementById('masteredCount').textContent=mastered;
+  document.getElementById('levelCount').textContent=level;
+  document.getElementById('percentLabel').textContent=percent+'%';
+  document.getElementById('progressFill').style.width=percent+'%';
+}
+
+function filter(){
+  const q=document.getElementById('searchBox').value.toLowerCase().trim();
+  const cat=document.getElementById('filterSelect').value;
+  document.querySelectorAll('.module').forEach(m=>{
+    const okCat=cat==='all'||m.dataset.cat===cat;
+    const okSearch=!q||m.dataset.search.includes(q);
+    m.style.display=okCat&&okSearch?'':'none';
+    m.querySelectorAll('.exercise').forEach(ex=>{
+      if(progress.modelsOnly){
+        const hasModel=!!ex.querySelector('.model');
+        ex.style.display=hasModel?'':'none';
+      } else {
+        ex.style.display='';
+      }
+    });
+  });
+}
+
+document.getElementById('searchBox').addEventListener('input',filter);
+document.getElementById('filterSelect').addEventListener('change',filter);
+document.getElementById('openAllBtn').addEventListener('click',()=>document.querySelectorAll('.module').forEach(m=>m.classList.add('open')));
+document.getElementById('closeAllBtn').addEventListener('click',()=>document.querySelectorAll('.module').forEach(m=>m.classList.remove('open')));
+document.getElementById('showModelsBtn').addEventListener('click',()=>{ progress.modelsOnly=!progress.modelsOnly; document.getElementById('showModelsBtn').textContent=progress.modelsOnly?'Ver todo':'Solo modelos'; save(); filter(); });
+document.getElementById('resetBtn').addEventListener('click',()=>{ progress={correct:0,attempts:0,mastered:{},modelsOnly:false}; save(); render(); });
+render();
+</script>
+</body>
+</html>
